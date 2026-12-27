@@ -1,49 +1,46 @@
-
-import React, { useState } from 'react';
-import ProductList from './ProductList';
-import './App.css';
-import AboutUs from './AboutUs';
+import { useEffect, useState } from 'react'
+import AboutUs from './AboutUs'
+import ProductList, { Navbar } from './ProductList'
+import CartItem from './CartItem'
+import './App.css'
 
 function App() {
-  
-  const [showProductList, setShowProductList] = useState(false);
+  const [page, setPage] = useState(window.location.hash || '#home')
 
-  const handleGetStartedClick = () => {
-    setShowProductList(true);
-  };
+  useEffect(() => {
+    function handleNavigation() {
+      setPage(window.location.hash || '#home')
+      window.scrollTo(0, 0)
+    }
 
-  const handleHomeClick = () => {
-    setShowProductList(false);
-  };
+    window.addEventListener('hashchange', handleNavigation)
+    return () => window.removeEventListener('hashchange', handleNavigation)
+  }, [])
+
+  function showPlants() {
+    window.location.hash = 'plants'
+  }
 
   return (
-    <div className="app-container">
-      <div className={`landing-page ${showProductList ? 'fade-out' : ''}`}>
-        <div className="background-image"></div>
-        <div className="content">
-         <div className="landing_content">
-         <h1>Welcome To Paradise Nursery</h1>
-          <div className="divider"></div>
-          <p>Where Green Meets Serenity</p>
-         
-          <button className="get-started-button" onClick={handleGetStartedClick}>
-            Get Started
-          </button>
-         </div>
-          <div className="aboutus_container">
-          <AboutUs/>
+    <>
+      <Navbar page={page} />
+      {page === '#plants' ? (
+        <ProductList />
+      ) : page === '#cart' ? (
+        <CartItem onContinueShopping={showPlants} />
+      ) : (
+        <main className="landing-page">
+          <div className="welcome">
+            <h1><span>Welcome to</span> Paradise Nursery</h1>
+            <AboutUs />
+            <button className="get-started-button" onClick={showPlants}>
+              Get Started
+            </button>
           </div>
-          </div>
-
-      </div>
-      <div className={`product-list-container ${showProductList ? 'visible' : ''}`}>
-        <ProductList onHomeClick={handleHomeClick}/>
-      </div>
-    </div>
-  );
+        </main>
+      )}
+    </>
+  )
 }
 
-export default App;
-
-
-
+export default App
